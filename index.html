@@ -261,6 +261,23 @@
     padding:13px 18px;border-radius:999px;white-space:nowrap;
   }
 
+  /* Comparison */
+  .compare-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.compare{
+    width:100%;min-width:660px;border-collapse:separate;border-spacing:0;
+    background:#fff;border:1px solid var(--divider);border-radius:var(--radius);overflow:hidden;
+  }
+  .compare th,.compare td{
+    padding:16px 18px;text-align:left;font-size:15px;line-height:1.45;
+    border-bottom:1px solid var(--divider);vertical-align:top;
+  }
+  .compare thead th{font-size:17px;font-weight:900;background:var(--card);border-bottom:1px solid var(--divider)}
+  .compare thead th.linen-col{background:var(--mint);color:#fff}
+  .compare td.linen-col{background:#EDF7F1;font-weight:600}
+  .compare td.row-label{font-weight:800;color:var(--ink);white-space:nowrap}
+  .compare tbody tr:last-child td{border-bottom:none}
+  .compare-note{margin-top:14px;font-size:13px;color:var(--charcoal);opacity:.75;max-width:760px;line-height:1.55}
+
   /* Dark section */
   .dark{background:var(--dark);color:#fff}
   .dark h2{color:#fff}
@@ -604,6 +621,80 @@
     </div>
   </section>
 
+  <!-- Comparison -->
+  <section id="compare" style="padding-top:20px">
+    <div class="wrap">
+      <div class="txt reveal" style="max-width:660px;margin-bottom:30px">
+        <h2>How Linen compares in Los Angeles.</h2>
+        <p>Two of the biggest names in home cleaning, set next to Linen on price, speed, and convenience.</p>
+      </div>
+      <div class="compare-scroll reveal">
+        <table class="compare">
+          <thead>
+            <tr><th></th><th class="linen-col">Linen</th><th>Molly Maid</th><th>Handy</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-label">Standard clean</td>
+              <td class="linen-col">Flat rate from $99</td>
+              <td>$120 to $300 per visit</td>
+              <td>About $30 to $50 per hour</td>
+            </tr>
+            <tr>
+              <td class="row-label">Deep clean</td>
+              <td class="linen-col">Flat rate from $149</td>
+              <td>$300 to $500 per visit</td>
+              <td>Hourly, based on the hours you book</td>
+            </tr>
+            <tr>
+              <td class="row-label">Price before you book</td>
+              <td class="linen-col">Exact total in the app before you confirm</td>
+              <td>No price until after a free in home estimate</td>
+              <td>Estimate from the hours you choose</td>
+            </tr>
+            <tr>
+              <td class="row-label">How you book</td>
+              <td class="linen-col">In the app, in about a minute</td>
+              <td>Phone or web form, then an estimate visit at your home</td>
+              <td>Online or in the Handy app</td>
+            </tr>
+            <tr>
+              <td class="row-label">Soonest visit</td>
+              <td class="linen-col">Same day when a specialist near you is online</td>
+              <td>Scheduled days ahead, after the estimate</td>
+              <td>Next day in most areas</td>
+            </tr>
+            <tr>
+              <td class="row-label">Live visit tracking</td>
+              <td class="linen-col">Yes. Follow your visit live in the app</td>
+              <td>No</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td class="row-label">Who cleans</td>
+              <td class="linen-col">A vetted local specialist. You see their name, photo, and rating before they arrive</td>
+              <td>A franchise team of two or three</td>
+              <td>An independent pro matched to your booking</td>
+            </tr>
+            <tr>
+              <td class="row-label">Recurring savings</td>
+              <td class="linen-col">15% off weekly, 10% off every two weeks, 5% off every four weeks</td>
+              <td>Lower rates on recurring plans, set in your quote</td>
+              <td>Discounts for recurring bookings</td>
+            </tr>
+            <tr>
+              <td class="row-label">Paying</td>
+              <td class="linen-col">Card in the app. Your cleaner keeps 80% of every booking</td>
+              <td>Card, check, or cash</td>
+              <td>Card through Handy</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="compare-note reveal">Molly Maid publishes no rate card, so its ranges come from published cost guides that track its quotes, checked November 2026. Handy prices vary by city and by cleaner, with a two hour minimum on bookings. Linen prices are the flat rates shown in the app.</p>
+    </div>
+  </section>
+
   <!-- Pay after visit -->
   <section class="dark">
     <div class="wrap split">
@@ -662,8 +753,8 @@
       <a href="#services">Services</a>
       <a href="#services">Pricing</a>
       <a href="#specialists">Support</a>
-      <a href="#top">Privacy</a>
-      <a href="#top">Terms</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
     </nav>
   </div>
 </footer>
