@@ -25,6 +25,8 @@
     --card:#F3F3F5;
     --divider:#E4E4EA;
     --mulberry:#352384;
+    --mulberry-deep:#25145E;
+    --mulberry-abyss:#170A38;
     --lavender:#C9B6FF;
     --dark:#0D0D13;
     --radius:22px;
@@ -78,7 +80,7 @@
   .btn-light:hover{background:var(--divider)}
 
   /* Hero */
-  .hero{padding:64px 0 30px;position:relative;overflow:hidden}
+  .hero{padding:64px 0 30px;position:relative;overflow:hidden;background:radial-gradient(720px 420px at 88% -60px, rgba(201,182,255,.38), rgba(201,182,255,0) 62%),radial-gradient(900px 520px at -120px 108%, rgba(53,35,132,.15), rgba(53,35,132,0) 60%),linear-gradient(180deg,#FBFAFF 0%, #FFFFFF 72%)}
   .hero-map{
     position:absolute;inset:0;z-index:0;pointer-events:none;
     -webkit-mask-image:linear-gradient(to bottom, #000 78%, transparent 99%);
@@ -272,14 +274,14 @@
     border-bottom:1px solid var(--divider);vertical-align:top;
   }
   .compare thead th{font-size:17px;font-weight:900;background:var(--card);border-bottom:1px solid var(--divider)}
-  .compare thead th.linen-col{background:var(--mint);color:#fff}
-  .compare td.linen-col{background:#EDF7F1;font-weight:600}
+  .compare thead th.linen-col{background:linear-gradient(160deg,#452CA3, var(--mulberry) 55%, var(--mulberry-deep));color:#fff}
+  .compare td.linen-col{background:#F0EBFF;font-weight:600}
   .compare td.row-label{font-weight:800;color:var(--ink);white-space:nowrap}
   .compare tbody tr:last-child td{border-bottom:none}
   .compare-note{margin-top:14px;font-size:13px;color:var(--charcoal);opacity:.75;max-width:760px;line-height:1.55}
 
   /* Dark section */
-  .dark{background:var(--dark);color:#fff}
+  .dark{color:#fff;position:relative;background:radial-gradient(760px 380px at 88% -40px, rgba(201,182,255,.28), rgba(201,182,255,0) 60%),radial-gradient(680px 420px at 6% 112%, rgba(62,180,137,.16), rgba(62,180,137,0) 55%),linear-gradient(158deg,#3D2794 0%, var(--mulberry) 42%, var(--mulberry-deep) 74%, var(--mulberry-abyss) 100%);box-shadow:inset 0 1px 0 rgba(201,182,255,.35), inset 0 -60px 80px rgba(10,4,32,.45)}
   .dark h2{color:#fff}
   .dark .txt p{color:rgba(255,255,255,.72)}
   .checks{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:14px}
@@ -289,7 +291,7 @@
     display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;margin-top:1px;
   }
   .dark-phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
-  .dark .phone{border-color:#26262f;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+  .dark .phone{border-color:#4A369E;box-shadow:0 40px 80px rgba(10,4,32,.55), 0 10px 28px rgba(201,182,255,.14)}
   .empty-state{text-align:center;padding:26px 10px 8px}
   .empty-state .big{font-size:34px;opacity:.25}
   .empty-state .et{font-size:15px;font-weight:800;margin-top:8px;color:var(--ink)}
@@ -308,8 +310,8 @@
   .final{text-align:center;padding:96px 0 88px}
   .final p{margin:16px auto 0;font-size:17px;color:var(--charcoal);font-weight:500;max-width:440px;line-height:1.55}
   .qr-card{
-    margin:38px auto 0;width:196px;background:var(--ink);color:#fff;border-radius:24px;
-    padding:20px 18px 16px;box-shadow:0 30px 60px rgba(17,17,31,.25);
+    margin:38px auto 0;width:196px;background:linear-gradient(165deg,#452CA3, var(--mulberry) 52%, var(--mulberry-abyss));color:#fff;border-radius:24px;
+    padding:20px 18px 16px;box-shadow:0 30px 60px rgba(53,35,132,.38), 0 6px 18px rgba(53,35,132,.25);
   }
   .qr-grid{
     display:grid;grid-template-columns:repeat(9,1fr);gap:2.5px;background:#fff;
@@ -321,7 +323,7 @@
   .qr-card .qs{font-size:11px;opacity:.65;font-weight:500;margin-top:2px}
 
   /* Footer */
-  footer{background:var(--dark);color:#fff;padding:34px 0}
+  footer{color:#fff;padding:34px 0;background:linear-gradient(180deg,var(--mulberry-deep), var(--mulberry-abyss));box-shadow:inset 0 1px 0 rgba(201,182,255,.30)}
   .footer-in{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .footer-in .wordmark{font-size:26px}
   .copy{font-size:12.5px;color:rgba(255,255,255,.55);font-weight:500;margin-top:5px}
@@ -348,7 +350,7 @@
   /* Scroll progress + header state */
   #scrollProgress{
     position:fixed;top:0;left:0;right:0;height:3px;z-index:80;
-    background:linear-gradient(90deg,var(--mint),var(--mint-deep));
+    background:linear-gradient(90deg,var(--mint),var(--mulberry));
     transform:scaleX(0);transform-origin:left;
   }
   header{transition:box-shadow .3s ease}
