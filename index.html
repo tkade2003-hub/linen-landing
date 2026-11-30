@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Linen. Freshness, on your schedule.</title>
-<meta name="description" content="Linen is an on demand home cleaning app. Vetted home specialists, flat rate tiers, live visit updates, and you pay only after your visit.">
+<meta name="description" content="Linen is an on demand home cleaning app. Vetted home specialists, flat rate tiers, live visit updates, and you pay by card when you book.">
 <style>
   @font-face{
     font-family:"Archivo";
@@ -270,6 +270,12 @@
   .book-form input.bad{border-color:#B3261E;background:#FFF5F4}
   .bf-row.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
   .bf-err{display:none;color:#B3261E;font-size:13px;font-weight:700;line-height:1.45}
+  .pay-block{margin-top:16px;border-top:1px solid var(--divider);padding-top:16px}
+  .pay-block .pb-t{font-size:15px;font-weight:900;margin-bottom:12px}
+  #payElement{min-height:44px}
+  .pay-btn{margin-top:14px;width:100%;background:var(--mulberry);color:#fff;font-weight:800;font-size:15px;padding:14px;border:none;border-radius:999px;cursor:pointer;font-family:inherit}
+  .pay-btn:disabled{opacity:.55;cursor:default}
+  .pay-block .pb-s{font-size:12px;color:var(--charcoal);opacity:.7;font-weight:500;margin-top:10px;line-height:1.5}
   .book-done{margin-top:16px;border-top:1px solid var(--divider);padding-top:16px}
   .book-done .bd-t{font-size:17px;font-weight:900;color:var(--mulberry)}
   .book-done .bd-s{font-size:13.5px;color:var(--charcoal);font-weight:500;line-height:1.55;margin-top:4px}
@@ -389,6 +395,7 @@
     .header-in{height:64px}
   }
 </style>
+<script src="https://js.stripe.com/v3/"></script>
 </head>
 <body>
 <div id="scrollProgress"></div>
@@ -542,7 +549,7 @@
     <div class="wrap split">
       <div class="txt reveal reveal-left">
         <h2>Book your clean.</h2>
-        <p>Pick your cleaning type, date, and arrival window, add inside fridge or interior oven care, and book it right here. Your booking goes straight into the Linen app, where a vetted specialist can claim it.</p>
+        <p>Pick your cleaning type, date, and arrival window, add inside fridge or interior oven care, and book and pay right here. Your booking goes straight into the Linen app, where a vetted specialist can claim it.</p>
       </div>
       <div class="config-card reveal reveal-zoom" id="configCard" data-parallax="0.03">
         <div class="seg" id="tierSeg" role="tablist" aria-label="Cleaning type">
@@ -605,12 +612,19 @@
           <div>
             <div class="tt">Total</div>
             <div class="tv" id="cfgTotal">$194</div>
-            <div class="pay">Pay after visit</div>
+            <div class="pay">Pay now to confirm</div>
           </div>
           <button class="cta" id="bookBtn" type="button">Confirm booking</button>
         </div>
+        <div class="pay-block" id="payBlock" hidden>
+          <div class="pb-t">Pay to confirm your booking</div>
+          <div id="payElement"></div>
+          <div class="bf-err" id="payErr" role="alert"></div>
+          <button class="pay-btn" id="payBtn" type="button">Pay now</button>
+          <div class="pb-s">Payments are processed securely by Stripe. Your booking is confirmed the moment your payment lands.</div>
+        </div>
         <div class="book-done" id="bookDone" hidden>
-          <div class="bd-t">You are booked in.</div>
+          <div class="bd-t">Paid and confirmed.</div>
           <div class="bd-s" id="bookDoneText"></div>
         </div>
       </div>
@@ -743,16 +757,16 @@
     </div>
   </section>
 
-  <!-- Pay after visit -->
+  <!-- Pay when you book -->
   <section class="dark">
     <div class="wrap split">
       <div class="txt reveal reveal-left">
-        <h2>Pay only after your visit.</h2>
-        <p>Track upcoming and past visits in one calm timeline. Pay by card in the app when you book.</p>
+        <h2>Pay by card when you book.</h2>
+        <p>Your booking is confirmed the moment your card payment lands, on this page or in the app. No cash, no invoices, no surprises.</p>
         <ul class="checks">
-          <li><span class="ck">✓</span> No upfront hold before your specialist arrives</li>
-          <li><span class="ck">✓</span> Card payment in the app when you book</li>
-          <li><span class="ck">✓</span> Cleaning pros can switch to Specialist Pro in app</li>
+          <li><span class="ck">✓</span> Your visit is confirmed as soon as payment lands</li>
+          <li><span class="ck">✓</span> Card payment when you book, on the web or in the app</li>
+          <li><span class="ck">✓</span> Specialists are paid their share through Linen after the visit</li>
         </ul>
       </div>
       <div class="dark-phones reveal reveal-tilt-r" data-parallax="-0.045">
@@ -780,7 +794,7 @@
   <div class="final" id="download">
     <div class="wrap">
       <h2 class="reveal">Stop spending weekends cleaning.</h2>
-      <p class="reveal">Vetted specialists, transparent flat rate tiers, and pay after visit peace of mind.</p>
+      <p class="reveal">Vetted specialists, transparent flat rate tiers, and your visit confirmed the moment you book.</p>
       <div class="qr-card reveal reveal-zoom">
         <div class="qr-grid" id="qrGrid" aria-hidden="true"></div>
         <div class="qt">Get Linen for iOS</div>
@@ -962,13 +976,16 @@
   onScroll();
 </script>
 <script>
-  // Web booking: writes into the same Supabase bookings table the app uses,
-  // so a landing page booking shows up in the app as an open request that a
-  // vetted specialist can claim. The server prices it with the same trigger
-  // that prices app bookings.
+  // Web booking and payment: the booking is created by the create_web_booking
+  // database function into the same bookings table the app reads, priced by
+  // the same server trigger as app bookings. Payment runs through the
+  // create-web-payment-intent function, which builds a card only Stripe
+  // PaymentIntent for the server priced total, and the Stripe webhook marks
+  // the booking paid, exactly as it does for app bookings.
   (function(){
     var SB_URL = "https://vftlwlnbfqqqxfdscato.supabase.co";
     var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmdGx3bG5iZnFxcXhmZHNjYXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NzYyNDgsImV4cCI6MjExMTE1MjI0OH0.YfNnJEAE1QO9MG3ZKpJ5QY47_XiqWqXrWCUdgjnh4Ro";
+    var STRIPE_PK = "pk_live_51SF3mXEKeSJxDIOAkK0b2xxzECkbE6RfjMAdtxYx6wwHCvTmDZSxgPaHnB5UusjmF5YptYPdK5pJCGI1M4tqug1h00PC9zzBYW";
     var FREQ_MAP = { once: "one_time", weekly: "weekly", biweekly: "every_2_weeks", monthly: "every_4_weeks" };
     var TIER_NAME = { standard: "Standard Cleaning", deep: "Deep Cleaning", move: "Move-In / Move-Out" };
     var slotHour = 9;
@@ -1009,14 +1026,11 @@
       err.textContent = ""; err.style.display = "none";
       document.querySelectorAll(".book-form input.bad").forEach(function(x){ x.classList.remove("bad"); });
     }
-    function post(path, body){
-      return fetch(SB_URL + "/rest/v1/" + path, {
-        method: "POST",
-        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
-        body: JSON.stringify(body)
-      });
+    function sbHeaders(){
+      return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
     }
     var btn = document.getElementById("bookBtn");
+    var bookingCtx = null;
     btn.addEventListener("click", async function(){
       clearErr();
       var nameEl = document.getElementById("bkName");
@@ -1039,41 +1053,82 @@
       btn.disabled = true;
       btn.textContent = "Booking...";
       try {
-        var guestId = "web:" + email;
-        var prof = await post("profiles", { id: guestId, name: name });
-        if (!(prof.status === 201 || prof.status === 409)) throw new Error("profile");
         var addOns = [];
         if (window.state.fridge) addOns.push("fridge");
         if (window.state.oven) addOns.push("oven");
-        var res = await post("bookings", {
-          homeowner_id: guestId,
-          contact_email: email,
-          contact_phone: phone,
-          service_id: window.state.tier,
-          add_on_ids: addOns,
-          beds: window.state.bedIdx,
-          baths: Math.ceil(window.BATH_VALUES[window.state.bathIdx]),
-          window_start: start.toISOString(),
-          recurring: window.state.freq !== "once",
-          frequency: FREQ_MAP[window.state.freq] || "one_time",
-          address: address,
-          entry_note: note || null,
-          payment_method: "card",
-          status: "searching",
-          payment_status: "unpaid"
+        var rpc = await fetch(SB_URL + "/rest/v1/rpc/create_web_booking", {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({
+            p_name: name,
+            p_email: email,
+            p_phone: phone,
+            p_service_id: window.state.tier,
+            p_add_on_ids: addOns,
+            p_beds: window.state.bedIdx,
+            p_baths: Math.ceil(window.BATH_VALUES[window.state.bathIdx]),
+            p_window_start: start.toISOString(),
+            p_recurring: window.state.freq !== "once",
+            p_frequency: FREQ_MAP[window.state.freq] || "one_time",
+            p_address: address,
+            p_entry_note: note || null
+          })
         });
-        if (res.status !== 201) throw new Error("booking");
-        var when = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",month:"long",day:"numeric"}).format(start);
-        var time = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(start);
+        if (rpc.status !== 200) throw new Error("booking");
+        var bookingId = await rpc.json();
+        var intentRes = await fetch(SB_URL + "/functions/v1/create-web-payment-intent", {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify({ booking_id: bookingId, email: email })
+        });
+        if (intentRes.status !== 200) throw new Error("payment_setup");
+        var intent = await intentRes.json();
+        bookingCtx = { id: bookingId, email: email, phone: phone, start: start };
+        var stripe = window.Stripe(STRIPE_PK);
+        var elements = stripe.elements({ clientSecret: intent.client_secret });
+        var paymentElement = elements.create("payment");
+        paymentElement.mount("#payElement");
+        bookingCtx.stripe = stripe;
+        bookingCtx.elements = elements;
         document.getElementById("bookForm").hidden = true;
-        var done = document.getElementById("bookDone");
-        done.hidden = false;
-        document.getElementById("bookDoneText").textContent = TIER_NAME[window.state.tier] + " on " + when + ", arriving at " + time + ". Total " + document.getElementById("cfgTotal").textContent + ", paid after your visit. Your booking is live in the Linen app as an open request, and a vetted specialist can claim it there. We will text " + phone + " as soon as one does.";
-        btn.textContent = "Booked in";
+        document.getElementById("payBlock").hidden = false;
+        document.getElementById("payBtn").textContent = "Pay " + document.getElementById("cfgTotal").textContent;
+        btn.textContent = "Booking created";
       } catch (e) {
         btn.disabled = false;
         btn.textContent = "Confirm booking";
         showErr("Something went wrong and your booking did not go through. Check your connection and try again.");
+      }
+    });
+    var payBtn = document.getElementById("payBtn");
+    payBtn.addEventListener("click", async function(){
+      if (!bookingCtx || !bookingCtx.stripe) return;
+      var payErr = document.getElementById("payErr");
+      payErr.textContent = ""; payErr.style.display = "none";
+      payBtn.disabled = true;
+      payBtn.textContent = "Processing...";
+      var result = await bookingCtx.stripe.confirmPayment({ elements: bookingCtx.elements, redirect: "if_required" });
+      if (result.error) {
+        payErr.textContent = result.error.message || "Your card could not be charged. Check the details and try again.";
+        payErr.style.display = "block";
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay " + document.getElementById("cfgTotal").textContent;
+        return;
+      }
+      var status = result.paymentIntent && result.paymentIntent.status;
+      if (status === "succeeded" || status === "processing") {
+        var when = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",month:"long",day:"numeric"}).format(bookingCtx.start);
+        var time = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(bookingCtx.start);
+        document.getElementById("payBlock").hidden = true;
+        var done = document.getElementById("bookDone");
+        done.hidden = false;
+        document.getElementById("bookDoneText").textContent = TIER_NAME[window.state.tier] + " on " + when + ", arriving at " + time + ". Total paid " + document.getElementById("cfgTotal").textContent + ". Your booking is live in the Linen app as an open request, and a vetted specialist can claim it there. We will text " + bookingCtx.phone + " as soon as one does.";
+        btn.textContent = "Paid and confirmed";
+      } else {
+        payErr.textContent = "Payment did not complete. Check your card details and try again.";
+        payErr.style.display = "block";
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay " + document.getElementById("cfgTotal").textContent;
       }
     });
   })();
