@@ -260,8 +260,19 @@
   .cfg-total .pay{font-size:11px;font-weight:700;color:var(--mulberry)}
   .cfg-total .cta{
     margin-left:auto;background:var(--mint);color:#fff;font-weight:800;font-size:14px;
-    padding:13px 18px;border-radius:999px;white-space:nowrap;
+    padding:13px 18px;border-radius:999px;white-space:nowrap;border:none;cursor:pointer;font-family:inherit;
   }
+  .cfg-total .cta:disabled{opacity:.55;cursor:default}
+  .date-in{font:inherit;font-size:14px;font-weight:700;color:var(--ink);border:1px solid var(--divider);background:#fff;border-radius:10px;padding:6px 8px}
+  .book-form{margin-top:16px;border-top:1px solid var(--divider);padding-top:16px;display:flex;flex-direction:column;gap:9px}
+  .book-form input{width:100%;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid transparent;border-radius:12px;padding:11px 13px;outline:none}
+  .book-form input:focus{border-color:var(--mulberry);background:#fff}
+  .book-form input.bad{border-color:#B3261E;background:#FFF5F4}
+  .bf-row.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .bf-err{display:none;color:#B3261E;font-size:13px;font-weight:700;line-height:1.45}
+  .book-done{margin-top:16px;border-top:1px solid var(--divider);padding-top:16px}
+  .book-done .bd-t{font-size:17px;font-weight:900;color:var(--mulberry)}
+  .book-done .bd-s{font-size:13.5px;color:var(--charcoal);font-weight:500;line-height:1.55;margin-top:4px}
 
   /* Comparison */
   .compare-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -561,10 +572,14 @@
             <button class="stepbtn" id="bathPlus" aria-label="More bathrooms">+</button>
           </span>
         </div>
+        <div class="cfg-row">
+          <span>📅&nbsp; Date</span>
+          <span class="val"><input type="date" id="bookDate" class="date-in" aria-label="Cleaning date"></span>
+        </div>
         <div class="chips" id="slotChips">
-          <button class="chip on">Tomorrow<small>9:00 AM</small></button>
-          <button class="chip">Tomorrow<small>10:00 AM</small></button>
-          <button class="chip">Tomorrow<small>2:00 PM</small></button>
+          <button class="chip on" data-hour="9">Arrival<small>9:00 AM</small></button>
+          <button class="chip" data-hour="10">Arrival<small>10:00 AM</small></button>
+          <button class="chip" data-hour="14">Arrival<small>2:00 PM</small></button>
         </div>
         <div class="toggle-row">
           <span>▦&nbsp; Inside fridge</span>
@@ -582,7 +597,21 @@
             <div class="tv" id="cfgTotal">$194</div>
             <div class="pay">Pay after visit</div>
           </div>
-          <div class="cta">Confirm booking</div>
+          <button class="cta" id="bookBtn" type="button">Confirm booking</button>
+        </div>
+        <div class="book-form" id="bookForm">
+          <input id="bkName" type="text" placeholder="Full name" autocomplete="name">
+          <div class="bf-row two">
+            <input id="bkPhone" type="tel" placeholder="Mobile phone" autocomplete="tel">
+            <input id="bkEmail" type="email" placeholder="Email" autocomplete="email">
+          </div>
+          <input id="bkAddress" type="text" placeholder="Street address" autocomplete="street-address">
+          <input id="bkNote" type="text" placeholder="Entry notes (optional)">
+          <div class="bf-err" id="bkErr" role="alert"></div>
+        </div>
+        <div class="book-done" id="bookDone" hidden>
+          <div class="bd-t">You are booked in.</div>
+          <div class="bd-s" id="bookDoneText"></div>
         </div>
       </div>
     </div>
@@ -931,6 +960,123 @@
   setTimeout(queueScroll, 350);
   setTimeout(queueScroll, 1000);
   onScroll();
+</script>
+<script>
+  // Web booking: writes into the same Supabase bookings table the app uses,
+  // so a landing page booking shows up in the app as an open request that a
+  // vetted specialist can claim. The server prices it with the same trigger
+  // that prices app bookings.
+  (function(){
+    var SB_URL = "https://vftlwlnbfqqqxfdscato.supabase.co";
+    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmdGx3bG5iZnFxcXhmZHNjYXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NzYyNDgsImV4cCI6MjExMTE1MjI0OH0.YfNnJEAE1QO9MG3ZKpJ5QY47_XiqWqXrWCUdgjnh4Ro";
+    var FREQ_MAP = { once: "one_time", weekly: "weekly", biweekly: "every_2_weeks", monthly: "every_4_weeks" };
+    var TIER_NAME = { standard: "Standard Cleaning", deep: "Deep Cleaning", move: "Move-In / Move-Out" };
+    var slotHour = 9;
+    document.querySelectorAll("#slotChips .chip").forEach(function(chip){
+      chip.addEventListener("click", function(){ slotHour = parseInt(chip.getAttribute("data-hour"), 10) || 9; });
+    });
+    var dateEl = document.getElementById("bookDate");
+    function laDatePlus(days){
+      var now = new Date(Date.now() + days * 86400000);
+      var parts = {};
+      new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(now).forEach(function(p){ parts[p.type] = p.value; });
+      return parts.year + "-" + parts.month + "-" + parts.day;
+    }
+    dateEl.min = laDatePlus(0);
+    dateEl.value = laDatePlus(1);
+    function zonedToUTC(y, m, d, h){
+      var target = Date.UTC(y, m - 1, d, h, 0, 0);
+      var guess = target;
+      var dtf = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false});
+      for (var i = 0; i < 3; i++){
+        var parts = {};
+        dtf.formatToParts(new Date(guess)).forEach(function(p){ parts[p.type] = p.value; });
+        var asUTC = Date.UTC(+parts.year, +parts.month - 1, +parts.day, (+parts.hour) % 24, +parts.minute, +parts.second);
+        var next = guess + (target - asUTC);
+        if (next === guess) break;
+        guess = next;
+      }
+      return new Date(guess);
+    }
+    function showErr(msg, el){
+      var err = document.getElementById("bkErr");
+      err.textContent = msg;
+      err.style.display = "block";
+      if (el){ el.classList.add("bad"); el.focus(); }
+    }
+    function clearErr(){
+      var err = document.getElementById("bkErr");
+      err.textContent = ""; err.style.display = "none";
+      document.querySelectorAll(".book-form input.bad").forEach(function(x){ x.classList.remove("bad"); });
+    }
+    function post(path, body){
+      return fetch(SB_URL + "/rest/v1/" + path, {
+        method: "POST",
+        headers: { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "return=minimal" },
+        body: JSON.stringify(body)
+      });
+    }
+    var btn = document.getElementById("bookBtn");
+    btn.addEventListener("click", async function(){
+      clearErr();
+      var nameEl = document.getElementById("bkName");
+      var phoneEl = document.getElementById("bkPhone");
+      var emailEl = document.getElementById("bkEmail");
+      var addrEl = document.getElementById("bkAddress");
+      var name = nameEl.value.trim();
+      var phone = phoneEl.value.trim();
+      var email = emailEl.value.trim().toLowerCase();
+      var address = addrEl.value.trim();
+      var note = document.getElementById("bkNote").value.trim();
+      if (name.length < 2) return showErr("Add your full name so your specialist knows who to expect.", nameEl);
+      if (phone.replace(/\D/g, "").length < 7) return showErr("Add a mobile number so we can text you about your visit.", phoneEl);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("Add a valid email. Your booking lives under it.", emailEl);
+      if (address.length < 6) return showErr("Add the street address for the clean.", addrEl);
+      if (!dateEl.value) return showErr("Pick a date for your clean.", dateEl);
+      var dp = dateEl.value.split("-").map(Number);
+      var start = zonedToUTC(dp[0], dp[1], dp[2], slotHour);
+      if (start.getTime() < Date.now()) return showErr("That arrival time has already passed. Pick a later slot.", dateEl);
+      btn.disabled = true;
+      btn.textContent = "Booking...";
+      try {
+        var guestId = "web:" + email;
+        var prof = await post("profiles", { id: guestId, name: name });
+        if (!(prof.status === 201 || prof.status === 409)) throw new Error("profile");
+        var addOns = [];
+        if (window.state.fridge) addOns.push("fridge");
+        if (window.state.oven) addOns.push("oven");
+        var res = await post("bookings", {
+          homeowner_id: guestId,
+          contact_email: email,
+          contact_phone: phone,
+          service_id: window.state.tier,
+          add_on_ids: addOns,
+          beds: window.state.bedIdx,
+          baths: Math.ceil(window.BATH_VALUES[window.state.bathIdx]),
+          window_start: start.toISOString(),
+          recurring: window.state.freq !== "once",
+          frequency: FREQ_MAP[window.state.freq] || "one_time",
+          address: address,
+          entry_note: note || null,
+          payment_method: "card",
+          status: "searching",
+          payment_status: "unpaid"
+        });
+        if (res.status !== 201) throw new Error("booking");
+        var when = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",month:"long",day:"numeric"}).format(start);
+        var time = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(start);
+        document.getElementById("bookForm").hidden = true;
+        var done = document.getElementById("bookDone");
+        done.hidden = false;
+        document.getElementById("bookDoneText").textContent = TIER_NAME[window.state.tier] + " on " + when + ", arriving at " + time + ". Total " + document.getElementById("cfgTotal").textContent + ", paid after your visit. Your booking is live in the Linen app as an open request, and a vetted specialist can claim it there. We will text " + phone + " as soon as one does.";
+        btn.textContent = "Booked in";
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = "Confirm booking";
+        showErr("Something went wrong and your booking did not go through. Check your connection and try again.");
+      }
+    });
+  })();
 </script>
 </body>
 </html>
