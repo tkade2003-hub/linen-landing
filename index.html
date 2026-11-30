@@ -222,6 +222,16 @@
   }
   .config-card .seg b{cursor:pointer;font-size:12.5px;padding:9px 2px;user-select:none}
   .book-title{font-size:19px;font-weight:900;letter-spacing:-.3px;margin-bottom:14px;color:var(--ink)}
+  .book-progress{height:6px;background:var(--card);border-radius:99px;overflow:hidden;margin-bottom:8px}
+  .book-progress i{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--mint),var(--mulberry));border-radius:99px;transition:width .45s cubic-bezier(.22,1,.36,1)}
+  .book-steplabel{font-size:12px;font-weight:800;color:var(--mulberry);letter-spacing:.4px;text-transform:uppercase;margin-bottom:12px}
+  .bstep .book-form{margin-top:0;border-top:none;padding-top:0}
+  .review-lines{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:600;color:var(--charcoal);margin-bottom:2px}
+  .review-lines b{color:var(--ink);font-weight:800}
+  .book-nav{display:flex;gap:10px;margin-top:16px}
+  .bnav-next{flex:1;background:var(--mint);color:#fff;font-weight:800;font-size:15px;padding:13px;border:none;border-radius:999px;cursor:pointer;font-family:inherit}
+  .bnav-next:hover{background:var(--mint-deep)}
+  .bnav-back{background:var(--card);color:var(--ink);font-weight:800;font-size:15px;padding:13px 20px;border:none;border-radius:999px;cursor:pointer;font-family:inherit}
   .cfg-row{
     display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--divider);
     font-size:16px;font-weight:700;
@@ -489,18 +499,15 @@
         <h1>Fresh<br>Linen</h1>
         <div class="config-card reveal reveal-zoom" id="book">
         <div class="book-title">Book your clean</div>
-        <div class="seg" id="tierSeg" role="tablist" aria-label="Cleaning type">
+        <div class="book-progress"><i id="bookProgFill"></i></div>
+        <div class="book-steplabel" id="bookStepLabel">Step 1 of 5</div>
+        <div class="bstep" data-step="1">
+<div class="seg" id="tierSeg" role="tablist" aria-label="Cleaning type">
           <b data-tier="standard" class="on">Standard</b>
           <b data-tier="deep">Deep</b>
           <b data-tier="move">Move-In / Move-Out</b>
         </div>
-        <div class="seg" id="freqSeg" role="tablist" aria-label="Booking frequency">
-          <b data-freq="once" class="on">One-time</b>
-          <b data-freq="weekly">Weekly</b>
-          <b data-freq="biweekly">Every 2 weeks</b>
-          <b data-freq="monthly">Every 4 weeks</b>
-        </div>
-        <div class="cfg-row">
+<div class="cfg-row">
           <span>⌂&nbsp; Bedrooms</span>
           <span class="val">
             <button class="stepbtn" id="bedMinus" aria-label="Fewer bedrooms">−</button>
@@ -508,7 +515,7 @@
             <button class="stepbtn" id="bedPlus" aria-label="More bedrooms">+</button>
           </span>
         </div>
-        <div class="cfg-row" id="bathRow">
+<div class="cfg-row" id="bathRow">
           <span>🛁&nbsp; Bathrooms</span>
           <span class="val">
             <button class="stepbtn" id="bathMinus" aria-label="Fewer bathrooms">−</button>
@@ -516,26 +523,38 @@
             <button class="stepbtn" id="bathPlus" aria-label="More bathrooms">+</button>
           </span>
         </div>
-        <div class="cfg-row">
-          <span>📅&nbsp; Date</span>
-          <span class="val"><input type="date" id="bookDate" class="date-in" aria-label="Cleaning date"></span>
         </div>
-        <div class="chips" id="slotChips">
-          <button class="chip on" data-hour="9">Arrival<small>9:00 AM</small></button>
-          <button class="chip" data-hour="10">Arrival<small>10:00 AM</small></button>
-          <button class="chip" data-hour="14">Arrival<small>2:00 PM</small></button>
+        <div class="bstep" data-step="2" hidden>
+<div class="seg" id="freqSeg" role="tablist" aria-label="Booking frequency">
+          <b data-freq="once" class="on">One-time</b>
+          <b data-freq="weekly">Weekly</b>
+          <b data-freq="biweekly">Every 2 weeks</b>
+          <b data-freq="monthly">Every 4 weeks</b>
         </div>
-        <div class="toggle-row">
+<div class="toggle-row">
           <span>▦&nbsp; Inside fridge</span>
           <span class="amt">+$25</span>
           <button class="switch on" id="fridgeSwitch" aria-label="Toggle inside fridge add on"></button>
         </div>
-        <div class="toggle-row">
+<div class="toggle-row">
           <span>▤&nbsp; Interior oven</span>
           <span class="amt">+$25</span>
           <button class="switch" id="ovenSwitch" aria-label="Toggle interior oven add on"></button>
         </div>
-        <div class="book-form" id="bookForm">
+        </div>
+        <div class="bstep" data-step="3" hidden>
+<div class="cfg-row">
+          <span>📅&nbsp; Date</span>
+          <span class="val"><input type="date" id="bookDate" class="date-in" aria-label="Cleaning date"></span>
+        </div>
+<div class="chips" id="slotChips">
+          <button class="chip on" data-hour="9">Arrival<small>9:00 AM</small></button>
+          <button class="chip" data-hour="10">Arrival<small>10:00 AM</small></button>
+          <button class="chip" data-hour="14">Arrival<small>2:00 PM</small></button>
+        </div>
+        </div>
+        <div class="bstep" data-step="4" hidden>
+<div class="book-form" id="bookForm">
           <input id="bkName" type="text" placeholder="Full name" autocomplete="name">
           <div class="bf-row two">
             <input id="bkPhone" type="tel" placeholder="Mobile phone" autocomplete="tel">
@@ -543,9 +562,12 @@
           </div>
           <input id="bkAddress" type="text" placeholder="Street address" autocomplete="street-address">
           <input id="bkNote" type="text" placeholder="Entry notes (optional)">
-          <div class="bf-err" id="bkErr" role="alert"></div>
+          
         </div>
-        <div class="cfg-total">
+        </div>
+        <div class="bstep" data-step="5" hidden>
+          <div class="review-lines" id="reviewLines"></div>
+<div class="cfg-total">
           <div>
             <div class="tt">Total</div>
             <div class="tv" id="cfgTotal">$194</div>
@@ -553,6 +575,8 @@
           </div>
           <button class="cta" id="bookBtn" type="button">Confirm booking</button>
         </div>
+        </div>
+        <div class="bf-err" id="bkErr" role="alert"></div>
         <div class="pay-block" id="payBlock" hidden>
           <div class="pb-t">Pay to confirm your booking</div>
           <div id="payElement"></div>
@@ -563,6 +587,10 @@
         <div class="book-done" id="bookDone" hidden>
           <div class="bd-t">Paid and confirmed.</div>
           <div class="bd-s" id="bookDoneText"></div>
+        </div>
+        <div class="book-nav" id="bookNav">
+          <button class="bnav-back" id="bookBack" type="button" hidden>Back</button>
+          <button class="bnav-next" id="bookNext" type="button">Continue</button>
         </div>
       </div>
       </div>
@@ -927,18 +955,22 @@
   onScroll();
 </script>
 <script>
-  // Web booking and payment: the booking is created by the create_web_booking
-  // database function into the same bookings table the app reads, priced by
-  // the same server trigger as app bookings. Payment runs through the
-  // create-web-payment-intent function, which builds a card only Stripe
-  // PaymentIntent for the server priced total, and the Stripe webhook marks
-  // the booking paid, exactly as it does for app bookings.
+  // Web booking and payment, as a five step flow in the hero card. One
+  // decision per step: cleaning and home, extras and frequency, date and
+  // arrival, your details, then review and pay. The booking is created by
+  // the create_web_booking database function into the same bookings table
+  // the app reads, priced by the same server trigger as app bookings.
+  // Payment runs through the create-web-payment-intent function, which
+  // builds a card only Stripe PaymentIntent for the server priced total,
+  // and the Stripe webhook marks the booking paid, as it does in the app.
   (function(){
     var SB_URL = "https://vftlwlnbfqqqxfdscato.supabase.co";
     var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZmdGx3bG5iZnFxcXhmZHNjYXRvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NzYyNDgsImV4cCI6MjExMTE1MjI0OH0.YfNnJEAE1QO9MG3ZKpJ5QY47_XiqWqXrWCUdgjnh4Ro";
     var STRIPE_PK = "pk_live_51SF3mXEKeSJxDIOAkK0b2xxzECkbE6RfjMAdtxYx6wwHCvTmDZSxgPaHnB5UusjmF5YptYPdK5pJCGI1M4tqug1h00PC9zzBYW";
     var FREQ_MAP = { once: "one_time", weekly: "weekly", biweekly: "every_2_weeks", monthly: "every_4_weeks" };
+    var FREQ_LABEL = { once: "One time", weekly: "Weekly", biweekly: "Every 2 weeks", monthly: "Every 4 weeks" };
     var TIER_NAME = { standard: "Standard Cleaning", deep: "Deep Cleaning", move: "Move-In / Move-Out" };
+    var TOTAL_STEPS = 5;
     var slotHour = 9;
     document.querySelectorAll("#slotChips .chip").forEach(function(chip){
       chip.addEventListener("click", function(){ slotHour = parseInt(chip.getAttribute("data-hour"), 10) || 9; });
@@ -980,27 +1012,89 @@
     function sbHeaders(){
       return { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
     }
-    var btn = document.getElementById("bookBtn");
-    var bookingCtx = null;
-    btn.addEventListener("click", async function(){
-      clearErr();
+    function chosenStart(){
+      if (!dateEl.value){ showErr("Pick a date for your clean.", dateEl); return null; }
+      var dp = dateEl.value.split("-").map(Number);
+      var start = zonedToUTC(dp[0], dp[1], dp[2], slotHour);
+      if (start.getTime() < Date.now()){ showErr("That arrival time has already passed. Pick a later slot.", dateEl); return null; }
+      return start;
+    }
+    function readDetails(){
       var nameEl = document.getElementById("bkName");
       var phoneEl = document.getElementById("bkPhone");
       var emailEl = document.getElementById("bkEmail");
       var addrEl = document.getElementById("bkAddress");
-      var name = nameEl.value.trim();
-      var phone = phoneEl.value.trim();
-      var email = emailEl.value.trim().toLowerCase();
-      var address = addrEl.value.trim();
-      var note = document.getElementById("bkNote").value.trim();
-      if (name.length < 2) return showErr("Add your full name so your specialist knows who to expect.", nameEl);
-      if (phone.replace(/\D/g, "").length < 7) return showErr("Add a mobile number so we can text you about your visit.", phoneEl);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("Add a valid email. Your booking lives under it.", emailEl);
-      if (address.length < 6) return showErr("Add the street address for the clean.", addrEl);
-      if (!dateEl.value) return showErr("Pick a date for your clean.", dateEl);
-      var dp = dateEl.value.split("-").map(Number);
-      var start = zonedToUTC(dp[0], dp[1], dp[2], slotHour);
-      if (start.getTime() < Date.now()) return showErr("That arrival time has already passed. Pick a later slot.", dateEl);
+      var d = {
+        name: nameEl.value.trim(),
+        phone: phoneEl.value.trim(),
+        email: emailEl.value.trim().toLowerCase(),
+        address: addrEl.value.trim(),
+        note: document.getElementById("bkNote").value.trim()
+      };
+      if (d.name.length < 2){ showErr("Add your full name so your specialist knows who to expect.", nameEl); return null; }
+      if (d.phone.replace(/\D/g, "").length < 7){ showErr("Add a mobile number so we can text you about your visit.", phoneEl); return null; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){ showErr("Add a valid email. Your booking lives under it.", emailEl); return null; }
+      if (d.address.length < 6){ showErr("Add the street address for the clean.", addrEl); return null; }
+      return d;
+    }
+    function fmtWhen(start){
+      var when = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",month:"long",day:"numeric"}).format(start);
+      var time = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(start);
+      return when + ", arriving at " + time;
+    }
+    function fillReview(){
+      var start = chosenStart();
+      var bedsLabel = window.BED_LABELS[window.state.bedIdx];
+      var home = (bedsLabel === "Studio" ? "Studio" : bedsLabel + " bedrooms") + ", " + window.BATH_LABELS[window.state.bathIdx] + " bathrooms";
+      var extras = [];
+      if (window.state.fridge) extras.push("Inside fridge");
+      if (window.state.oven) extras.push("Interior oven");
+      var d = {
+        name: document.getElementById("bkName").value.trim(),
+        address: document.getElementById("bkAddress").value.trim()
+      };
+      var lines = [
+        "<div><b>" + TIER_NAME[window.state.tier] + "</b> · " + FREQ_LABEL[window.state.freq] + "</div>",
+        "<div>" + home + "</div>",
+        "<div>" + (extras.length ? extras.join(", ") : "No extras") + "</div>",
+        "<div>" + (start ? fmtWhen(start) : "") + "</div>",
+        "<div>" + d.name + (d.address ? " · " + d.address : "") + "</div>"
+      ];
+      document.getElementById("reviewLines").innerHTML = lines.join("");
+    }
+    var step = 1;
+    var panels = document.querySelectorAll("#book .bstep");
+    var backBtn = document.getElementById("bookBack");
+    var nextBtn = document.getElementById("bookNext");
+    var stepLabel = document.getElementById("bookStepLabel");
+    function showStep(n){
+      step = n;
+      panels.forEach(function(p){ p.hidden = (+p.getAttribute("data-step") !== n); });
+      document.getElementById("bookProgFill").style.width = (n / TOTAL_STEPS * 100) + "%";
+      stepLabel.textContent = "Step " + n + " of " + TOTAL_STEPS;
+      backBtn.hidden = n === 1;
+      nextBtn.hidden = n === TOTAL_STEPS;
+      if (n === TOTAL_STEPS) fillReview();
+    }
+    nextBtn.addEventListener("click", function(){
+      clearErr();
+      if (step === 3 && !chosenStart()) return;
+      if (step === 4 && !readDetails()) return;
+      showStep(step + 1);
+    });
+    backBtn.addEventListener("click", function(){
+      clearErr();
+      if (step > 1) showStep(step - 1);
+    });
+    showStep(1);
+    var btn = document.getElementById("bookBtn");
+    var bookingCtx = null;
+    btn.addEventListener("click", async function(){
+      clearErr();
+      var d = readDetails();
+      if (!d) { showStep(4); return; }
+      var start = chosenStart();
+      if (!start) { showStep(3); return; }
       btn.disabled = true;
       btn.textContent = "Booking...";
       try {
@@ -1011,9 +1105,9 @@
           method: "POST",
           headers: sbHeaders(),
           body: JSON.stringify({
-            p_name: name,
-            p_email: email,
-            p_phone: phone,
+            p_name: d.name,
+            p_email: d.email,
+            p_phone: d.phone,
             p_service_id: window.state.tier,
             p_add_on_ids: addOns,
             p_beds: window.state.bedIdx,
@@ -1021,8 +1115,8 @@
             p_window_start: start.toISOString(),
             p_recurring: window.state.freq !== "once",
             p_frequency: FREQ_MAP[window.state.freq] || "one_time",
-            p_address: address,
-            p_entry_note: note || null
+            p_address: d.address,
+            p_entry_note: d.note || null
           })
         });
         if (rpc.status !== 200) throw new Error("booking");
@@ -1030,18 +1124,21 @@
         var intentRes = await fetch(SB_URL + "/functions/v1/create-web-payment-intent", {
           method: "POST",
           headers: sbHeaders(),
-          body: JSON.stringify({ booking_id: bookingId, email: email })
+          body: JSON.stringify({ booking_id: bookingId, email: d.email })
         });
         if (intentRes.status !== 200) throw new Error("payment_setup");
         var intent = await intentRes.json();
-        bookingCtx = { id: bookingId, email: email, phone: phone, start: start };
+        bookingCtx = { id: bookingId, email: d.email, phone: d.phone, start: start };
         var stripe = window.Stripe(STRIPE_PK);
         var elements = stripe.elements({ clientSecret: intent.client_secret });
         var paymentElement = elements.create("payment");
         paymentElement.mount("#payElement");
         bookingCtx.stripe = stripe;
         bookingCtx.elements = elements;
-        document.getElementById("bookForm").hidden = true;
+        panels.forEach(function(p){ p.hidden = true; });
+        document.getElementById("bookNav").hidden = true;
+        document.getElementById("bookProgFill").style.width = "100%";
+        stepLabel.textContent = "Payment";
         document.getElementById("payBlock").hidden = false;
         document.getElementById("payBtn").textContent = "Pay " + document.getElementById("cfgTotal").textContent;
         btn.textContent = "Booking created";
@@ -1068,12 +1165,11 @@
       }
       var status = result.paymentIntent && result.paymentIntent.status;
       if (status === "succeeded" || status === "processing") {
-        var when = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"long",month:"long",day:"numeric"}).format(bookingCtx.start);
-        var time = new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",hour:"numeric",minute:"2-digit"}).format(bookingCtx.start);
         document.getElementById("payBlock").hidden = true;
+        stepLabel.textContent = "Done";
         var done = document.getElementById("bookDone");
         done.hidden = false;
-        document.getElementById("bookDoneText").textContent = TIER_NAME[window.state.tier] + " on " + when + ", arriving at " + time + ". Total paid " + document.getElementById("cfgTotal").textContent + ". Your booking is live in the Linen app as an open request, and a vetted specialist can claim it there. We will text " + bookingCtx.phone + " as soon as one does.";
+        document.getElementById("bookDoneText").textContent = TIER_NAME[window.state.tier] + " on " + fmtWhen(bookingCtx.start) + ". Total paid " + document.getElementById("cfgTotal").textContent + ". Your booking is live in the Linen app as an open request, and a vetted specialist can claim it there. We will text " + bookingCtx.phone + " as soon as one does.";
         btn.textContent = "Paid and confirmed";
       } else {
         payErr.textContent = "Payment did not complete. Check your card details and try again.";
