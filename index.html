@@ -506,8 +506,9 @@
           <b data-tier="standard" class="on">Standard</b>
           <b data-tier="deep">Deep</b>
           <b data-tier="move">Move-In / Move-Out</b>
+          <b data-tier="laundry">Laundry</b>
         </div>
-<div class="cfg-row">
+<div class="cfg-row" id="bedRow">
           <span>⌂&nbsp; Bedrooms</span>
           <span class="val">
             <button class="stepbtn" id="bedMinus" aria-label="Fewer bedrooms">−</button>
@@ -523,6 +524,14 @@
             <button class="stepbtn" id="bathPlus" aria-label="More bathrooms">+</button>
           </span>
         </div>
+<div class="cfg-row" id="loadRow" hidden>
+          <span>🧺&nbsp; Loads</span>
+          <span class="val">
+            <button class="stepbtn" id="loadMinus" aria-label="Fewer loads">−</button>
+            <span id="loadVal">2</span>
+            <button class="stepbtn" id="loadPlus" aria-label="More loads">+</button>
+          </span>
+        </div>
         </div>
         <div class="bstep" data-step="2" hidden>
 <div class="seg" id="freqSeg" role="tablist" aria-label="Booking frequency">
@@ -531,15 +540,20 @@
           <b data-freq="biweekly">Every 2 weeks</b>
           <b data-freq="monthly">Every 4 weeks</b>
         </div>
-<div class="toggle-row">
+<div class="toggle-row" id="fridgeRow">
           <span>▦&nbsp; Inside fridge</span>
           <span class="amt">+$25</span>
           <button class="switch on" id="fridgeSwitch" aria-label="Toggle inside fridge add on"></button>
         </div>
-<div class="toggle-row">
+<div class="toggle-row" id="ovenRow">
           <span>▤&nbsp; Interior oven</span>
           <span class="amt">+$25</span>
           <button class="switch" id="ovenSwitch" aria-label="Toggle interior oven add on"></button>
+        </div>
+<div class="toggle-row" id="rushRow" hidden>
+          <span>⚡&nbsp; Rush return, back within 6 hours</span>
+          <span class="amt">+$10</span>
+          <button class="switch" id="rushSwitch" aria-label="Toggle rush laundry return"></button>
         </div>
         </div>
         <div class="bstep" data-step="3" hidden>
@@ -623,10 +637,15 @@
           <div><div class="nm">Move-In / Move-Out</div><div class="sb">For empty or mostly empty homes</div></div>
           <div class="pr">$179</div>
         </div>
+        <div class="price-card reveal" style="transition-delay:.24s">
+          <div class="ic">🧺</div>
+          <div><div class="nm">Laundry Pickup<span class="badge">New</span></div><div class="sb">Wash, dry, and fold, picked up and back within 12 hours</div></div>
+          <div class="pr">$15<span style="font-size:13px;font-weight:600"> / load</span></div>
+        </div>
       </div>
       <div class="txt reveal">
         <h2>Choose your level of clean.</h2>
-        <p>From Standard Cleaning for a reasonably maintained home to Deep Cleaning that tackles buildup and neglected areas, plus Move-In / Move-Out cleaning for empty or mostly empty homes, every booking shows your exact total upfront.</p>
+        <p>From Standard Cleaning for a reasonably maintained home to Deep Cleaning that tackles buildup and neglected areas, plus Move-In / Move-Out cleaning for empty or mostly empty homes, every booking shows your exact total upfront. Laundry Pickup stands on its own too: leave your laundry out and it comes back washed, dried, and folded within 12 hours, at $15 a load.</p>
       </div>
     </div>
   </section>
@@ -812,7 +831,7 @@
   var DEEP_PRICES = [{1:149}, {1:179, 2:199}, {1:219, 2:249}, {1:279, 2:299, 3:339}, {2:359, 3:399, 4:449}, {3:449, 4:489}, 529];
   var MOVE_PRICES = [179, 219, 279, 349, 429, 499, 579];
   var FREQ_DISCOUNT = { once: 0, weekly: 0.15, biweekly: 0.10, monthly: 0.05 };
-  var state = { tier: "standard", bedIdx: 2, bathIdx: 2, freq: "once", fridge: true, oven: false };
+  var state = { tier: "standard", bedIdx: 2, bathIdx: 2, freq: "once", fridge: true, oven: false, loads: 2, rush: false };
   var totalEl = document.getElementById("cfgTotal");
   function money(n){
     n = Math.round(n * 100) / 100;
@@ -829,10 +848,26 @@
     return top;
   }
   function recalc(){
-    var t = basePrice() * (1 - FREQ_DISCOUNT[state.freq]);
-    if (state.fridge) t += 25;
-    if (state.oven) t += 25;
+    var isLaundry = state.tier === "laundry";
+    var t;
+    if (isLaundry) {
+      t = 15 * state.loads * (1 - FREQ_DISCOUNT[state.freq]);
+      if (state.rush) t += 10;
+    } else {
+      t = basePrice() * (1 - FREQ_DISCOUNT[state.freq]);
+      if (state.fridge) t += 25;
+      if (state.oven) t += 25;
+    }
     totalEl.textContent = money(t);
+    document.getElementById("bedRow").style.display = isLaundry ? "none" : "";
+    document.getElementById("bathRow").style.display = isLaundry ? "none" : "";
+    document.getElementById("loadRow").hidden = !isLaundry;
+    document.getElementById("fridgeRow").style.display = isLaundry ? "none" : "";
+    document.getElementById("ovenRow").style.display = isLaundry ? "none" : "";
+    document.getElementById("rushRow").hidden = !isLaundry;
+    document.getElementById("loadVal").textContent = state.loads;
+    document.getElementById("loadMinus").disabled = state.loads <= 1;
+    document.getElementById("loadPlus").disabled = state.loads >= 10;
     totalEl.classList.remove("pop");
     void totalEl.offsetWidth;
     totalEl.classList.add("pop");
@@ -862,6 +897,8 @@
   step("bedPlus", function(){ state.bedIdx = Math.min(BED_LABELS.length - 1, state.bedIdx + 1); });
   step("bathMinus", function(){ state.bathIdx = Math.max(0, state.bathIdx - 1); });
   step("bathPlus", function(){ state.bathIdx = Math.min(BATH_VALUES.length - 1, state.bathIdx + 1); });
+  step("loadMinus", function(){ state.loads = Math.max(1, state.loads - 1); });
+  step("loadPlus", function(){ state.loads = Math.min(10, state.loads + 1); });
   document.querySelectorAll("#slotChips .chip").forEach(function(chip){
     chip.addEventListener("click", function(){
       document.querySelectorAll("#slotChips .chip").forEach(function(x){ x.classList.remove("on"); });
@@ -878,6 +915,7 @@
   }
   wireSwitch("fridgeSwitch", "fridge");
   wireSwitch("ovenSwitch", "oven");
+  wireSwitch("rushSwitch", "rush");
   recalc();
 
   // Decorative QR pattern with finder squares, replaced by the real code at launch.
@@ -969,7 +1007,7 @@
     var STRIPE_PK = "pk_live_51SF3mXEKeSJxDIOAkK0b2xxzECkbE6RfjMAdtxYx6wwHCvTmDZSxgPaHnB5UusjmF5YptYPdK5pJCGI1M4tqug1h00PC9zzBYW";
     var FREQ_MAP = { once: "one_time", weekly: "weekly", biweekly: "every_2_weeks", monthly: "every_4_weeks" };
     var FREQ_LABEL = { once: "One time", weekly: "Weekly", biweekly: "Every 2 weeks", monthly: "Every 4 weeks" };
-    var TIER_NAME = { standard: "Standard Cleaning", deep: "Deep Cleaning", move: "Move-In / Move-Out" };
+    var TIER_NAME = { standard: "Standard Cleaning", deep: "Deep Cleaning", move: "Move-In / Move-Out", laundry: "Laundry Pickup" };
     var TOTAL_STEPS = 5;
     var slotHour = 9;
     document.querySelectorAll("#slotChips .chip").forEach(function(chip){
@@ -1047,8 +1085,14 @@
       var bedsLabel = window.BED_LABELS[window.state.bedIdx];
       var home = (bedsLabel === "Studio" ? "Studio" : bedsLabel + " bedrooms") + ", " + window.BATH_LABELS[window.state.bathIdx] + " bathrooms";
       var extras = [];
-      if (window.state.fridge) extras.push("Inside fridge");
-      if (window.state.oven) extras.push("Interior oven");
+      if (window.state.tier === "laundry") {
+        home = window.state.loads + (window.state.loads === 1 ? " load" : " loads") + ", wash, dry, and fold";
+        if (window.state.rush) extras.push("Rush return, back within 6 hours");
+        else extras.push("Back within 12 hours");
+      } else {
+        if (window.state.fridge) extras.push("Inside fridge");
+        if (window.state.oven) extras.push("Interior oven");
+      }
       var d = {
         name: document.getElementById("bkName").value.trim(),
         address: document.getElementById("bkAddress").value.trim()
@@ -1099,8 +1143,12 @@
       btn.textContent = "Booking...";
       try {
         var addOns = [];
-        if (window.state.fridge) addOns.push("fridge");
-        if (window.state.oven) addOns.push("oven");
+        if (window.state.tier === "laundry") {
+          if (window.state.rush) addOns.push("laundry_rush");
+        } else {
+          if (window.state.fridge) addOns.push("fridge");
+          if (window.state.oven) addOns.push("oven");
+        }
         var rpc = await fetch(SB_URL + "/rest/v1/rpc/create_web_booking", {
           method: "POST",
           headers: sbHeaders(),
@@ -1110,13 +1158,14 @@
             p_phone: d.phone,
             p_service_id: window.state.tier,
             p_add_on_ids: addOns,
-            p_beds: window.state.bedIdx,
-            p_baths: Math.ceil(window.BATH_VALUES[window.state.bathIdx]),
+            p_beds: window.state.tier === "laundry" ? 0 : window.state.bedIdx,
+            p_baths: window.state.tier === "laundry" ? 1 : Math.ceil(window.BATH_VALUES[window.state.bathIdx]),
             p_window_start: start.toISOString(),
             p_recurring: window.state.freq !== "once",
             p_frequency: FREQ_MAP[window.state.freq] || "one_time",
             p_address: d.address,
-            p_entry_note: d.note || null
+            p_entry_note: d.note || null,
+            p_laundry_loads: window.state.tier === "laundry" ? window.state.loads : null
           })
         });
         if (rpc.status !== 200) throw new Error("booking");
